@@ -6,3 +6,4 @@ models/*.joblib
 wyniki.txt
 .uv-cache/
 .ruff_cache/
+reports/

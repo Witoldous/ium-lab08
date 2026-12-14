@@ -1,4 +1,5 @@
 """Zadanie 3: ewaluacja zapisanego modelu na zbiorze testowym (bez ponownego treningu)."""
+
 import os
 
 import joblib
@@ -20,12 +21,14 @@ def evaluate(model, X_test, y_test):
 
 
 if __name__ == "__main__":
-    model = joblib.load(MODEL_PATH)             # ten sam format co w train.py
+    model = joblib.load(MODEL_PATH)  # ten sam format co w train.py
     # Ten sam podział (to samo ziarno z .env) co przy treningu -> model nie widział tych danych
     _, X_test, _, y_test = split_data(load_data(DATA_PATH))
     acc, report = evaluate(model, X_test, y_test)
 
-    text = f"Model: {MODEL_PATH}\nDane testowe: {len(X_test)} próbek\nAccuracy: {acc:.4f}\n\n{report}"
+    text = (
+        f"Model: {MODEL_PATH}\nDane testowe: {len(X_test)} próbek\nAccuracy: {acc:.4f}\n\n{report}"
+    )
     with open(RESULTS_PATH, "w", encoding="utf-8") as f:
         f.write(text)
     print(text)

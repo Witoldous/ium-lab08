@@ -51,6 +51,26 @@ pipeline {
                         sh 'uv sync --locked'
                     }
                 }
+
+                // Fail fast: tani lint (sekundy) przed testami, które importują sklearn/pandas
+                stage('Lint') {
+                    steps {
+                        sh 'uv run ruff format --check .'
+                        sh 'uv run ruff check .'
+                    }
+                }
+
+                stage('Test') {
+                    steps {
+                        // te same zależności co w Build (.venv z uv.lock); raport JUnit dla Jenkinsa
+                        sh 'uv run pytest -v --junitxml=reports/junit.xml'
+                    }
+                    post {
+                        always {
+                            junit 'reports/junit.xml'
+                        }
+                    }
+                }
             }
         }
     }

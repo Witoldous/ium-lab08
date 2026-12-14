@@ -1,4 +1,5 @@
 """Zadanie 5: testy jednostkowe funkcji z data_prep.py."""
+
 import pandas as pd
 import pytest
 from sklearn.datasets import load_wine

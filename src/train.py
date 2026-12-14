@@ -1,4 +1,5 @@
 """Zadanie 2: trening modelu (Pipeline: StandardScaler + LogisticRegression) i zapis do models/."""
+
 import os
 
 import joblib
@@ -12,12 +13,12 @@ from data_prep import DATA_PATH, RANDOM_SEED, load_data, split_data
 
 # Zadanie 4: hiperparametry i ścieżka modelu z pliku .env
 load_dotenv()
-MAX_ITER = int(os.getenv("MAX_ITER", 1000))
-C = float(os.getenv("C", 1.0))                  # odwrotność siły regularyzacji
+MAX_ITER = int(os.getenv("MAX_ITER", "1000"))
+C = float(os.getenv("C", "1.0"))  # odwrotność siły regularyzacji
 MODEL_PATH = os.getenv("MODEL_PATH", "models/model.joblib")
 # Lab 5: powtarzana walidacja krzyżowa przed treningiem (0 = pomiń)
-CV_REPEATS = int(os.getenv("CV_REPEATS", 0))
-N_JOBS = int(os.getenv("N_JOBS", 1))           # liczba procesów joblib (-1 = wszystkie rdzenie)
+CV_REPEATS = int(os.getenv("CV_REPEATS", "0"))
+N_JOBS = int(os.getenv("N_JOBS", "1"))  # liczba procesów joblib (-1 = wszystkie rdzenie)
 
 
 def build_pipeline():
@@ -33,7 +34,7 @@ def build_pipeline():
 def train(X_train, y_train):
     """Uczy pipeline na zbiorze treningowym i zwraca wytrenowany model."""
     model = build_pipeline()
-    model.fit(X_train, y_train)                 # scaler.fit + clf.fit w jednym wywołaniu
+    model.fit(X_train, y_train)  # scaler.fit + clf.fit w jednym wywołaniu
     return model
 
 
@@ -54,7 +55,9 @@ if __name__ == "__main__":
     X_train, X_test, y_train, y_test = split_data(df)
     if CV_REPEATS > 0:
         scores = cross_validate(X_train, y_train)
-        print(f"Walidacja krzyżowa 5x{CV_REPEATS}: accuracy {scores.mean():.4f} ± {scores.std():.4f}")
+        print(
+            f"Walidacja krzyżowa 5x{CV_REPEATS}: accuracy {scores.mean():.4f} ± {scores.std():.4f}"
+        )
     model = train(X_train, y_train)
     save_model(model)
     print(f"Wytrenowano model na {len(X_train)} próbkach, zapisano do {MODEL_PATH}")

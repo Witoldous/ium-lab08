@@ -4,6 +4,7 @@ Przed startem serwera sprawdza usługę train po jej nazwie z docker-compose.yml
 rozwiązuje nazwę "train" w DNS sieci compose i odpytuje http://train:5000/status,
 aż pipeline skończy pracę. Jeśli train już nie działa, sprawdza wspólny plik z wolumenu.
 """
+
 import json
 import os
 import socket
@@ -14,11 +15,11 @@ from urllib.parse import urlparse
 from urllib.request import urlopen
 
 TRAIN_URL = os.getenv("TRAIN_URL", "http://train:5000/status")
-WAIT_TIMEOUT = int(os.getenv("WAIT_TIMEOUT", 300))
-POLL_INTERVAL = int(os.getenv("POLL_INTERVAL", 3))
+WAIT_TIMEOUT = int(os.getenv("WAIT_TIMEOUT", "300"))
+POLL_INTERVAL = int(os.getenv("POLL_INTERVAL", "3"))
 RESULTS_DIR = os.getenv("RESULTS_DIR", "/srv/models")
 RESULTS_FILE = os.getenv("RESULTS_FILE", "wyniki.txt")
-PORT = int(os.getenv("PORT", 8080))
+PORT = int(os.getenv("PORT", "8080"))
 
 
 def log(msg):
@@ -31,7 +32,7 @@ def wait_for_train():
     deadline = time.time() + WAIT_TIMEOUT
     while time.time() < deadline:
         try:
-            ip = socket.gethostbyname(host)                 # DNS sieci utworzonej przez compose
+            ip = socket.gethostbyname(host)  # DNS sieci utworzonej przez compose
             with urlopen(TRAIN_URL, timeout=3) as resp:
                 st = json.load(resp)
             log(f"{host} -> {ip}, GET {TRAIN_URL}: etap={st['stage']}, ukończone={st['finished']}")
@@ -40,10 +41,10 @@ def wait_for_train():
             if st["stage"] == "error":
                 log("pipeline w usłudze train zakończył się błędem")
                 return False
-        except socket.gaierror as e:                        # nazwy nie ma w DNS: kontener train nie działa
+        except socket.gaierror as e:  # nazwy nie ma w DNS: kontener train nie działa
             log(f"{TRAIN_URL} niedostępny ({e})")
             return False
-        except OSError as e:                                # np. serwer /status jeszcze nie wstał
+        except OSError as e:  # np. serwer /status jeszcze nie wstał
             log(f"{TRAIN_URL}: {e}, ponawiam za {POLL_INTERVAL} s")
         time.sleep(POLL_INTERVAL)
     return False

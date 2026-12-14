@@ -5,6 +5,7 @@ w kontenerze jest taki sam jak przy uruchomieniu z terminala w lab. 3.
 Zadanie 6: w tle działa serwer HTTP z endpointem /status, z którego usługa visualize
 odczytuje bieżący etap, łącząc się po nazwie usługi (http://train:5000/status).
 """
+
 import json
 import os
 import subprocess
@@ -14,8 +15,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 STAGES = ["data_prep", "train", "evaluate"]
-STATUS_PORT = int(os.getenv("STATUS_PORT", 5000))
-KEEP_ALIVE = int(os.getenv("KEEP_ALIVE", 0))   # ile sekund serwować status po zakończeniu
+STATUS_PORT = int(os.getenv("STATUS_PORT", "5000"))
+KEEP_ALIVE = int(os.getenv("KEEP_ALIVE", "0"))  # ile sekund serwować status po zakończeniu
 
 status = {"stage": "start", "finished": []}
 
@@ -34,7 +35,9 @@ class StatusHandler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         # kto pyta o status: adres IP kontenera visualize w sieci compose
-        print(f"[status] {self.client_address[0]} {self.requestline} -> {status['stage']}", flush=True)
+        print(
+            f"[status] {self.client_address[0]} {self.requestline} -> {status['stage']}", flush=True
+        )
 
 
 def start_status_server():
@@ -47,7 +50,7 @@ def run_stage(name):
     status["stage"] = name
     print(f"=== Etap: {name} ===", flush=True)
     t0 = time.time()
-    subprocess.run([sys.executable, f"src/{name}.py"], check=True)   # błąd etapu przerywa pipeline
+    subprocess.run([sys.executable, f"src/{name}.py"], check=True)  # błąd etapu przerywa pipeline
     status["finished"].append(name)
     print(f"=== {name}: OK ({time.time() - t0:.1f} s) ===", flush=True)
 

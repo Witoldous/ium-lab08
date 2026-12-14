@@ -3,6 +3,7 @@
 Funkcje load_data i split_data nie mają efektów ubocznych (żadnych printów ani zapisów
 do plików), więc można je bezpiecznie importować w train.py, evaluate.py i w testach.
 """
+
 import os
 
 import pandas as pd
@@ -13,8 +14,8 @@ from sklearn.model_selection import train_test_split
 load_dotenv()
 DATA_PATH = os.getenv("DATA_PATH", "data/wine.csv")
 TARGET_COLUMN = os.getenv("TARGET_COLUMN", "target")
-TEST_SIZE = float(os.getenv("TEST_SIZE", 0.2))
-RANDOM_SEED = int(os.getenv("RANDOM_SEED", 42))
+TEST_SIZE = float(os.getenv("TEST_SIZE", "0.2"))
+RANDOM_SEED = int(os.getenv("RANDOM_SEED", "42"))
 
 
 def load_data(path=DATA_PATH):

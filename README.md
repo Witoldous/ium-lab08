@@ -1,31 +1,33 @@
-# IUM – Lab 6: ciągła integracja (GitHub Actions)
+# IUM – Lab 8: Jenkinsfile (pipeline jako kod)
 
-[![CI](https://github.com/Witoldous/ium-lab06/actions/workflows/ci.yml/badge.svg)](https://github.com/Witoldous/ium-lab06/actions/workflows/ci.yml)
-
-Odznaka pokazuje wynik ostatniego przebiegu workflow na gałęzi `main` (kliknięcie otwiera historię przebiegów).
-
-Pipeline ML z lab. 5 (zbiór wine, `StandardScaler` + `LogisticRegression`) uruchamiany automatycznie
-przy każdym pushu do `main` i przy każdym pull requeście.
+Pipeline ML z lab. 5 (zbiór wine, `StandardScaler` + `LogisticRegression`) budowany w Jenkinsie z lab. 7
+przez job typu **Pipeline** (*Pipeline script from SCM*, ścieżka `Jenkinsfile`).
 
 ```
-.github/workflows/ci.yml   # workflow CI
-Dockerfile                 # obraz z lab. 5 (python:3.11-slim + zależności z requirements.txt)
-src/                       # data_prep.py, train.py, evaluate.py, pipeline.py
-tests/                     # testy pytest
+Jenkinsfile                       # pipeline: Checkout → Obraz Docker → Build → Lint → Test → Train, post: archiveArtifacts
+pyproject.toml, uv.lock           # zależności (dev: pytest, ruff) w wersjach zablokowanych przez uv
+Dockerfile                        # obraz z lab. 5 (python:3.11-slim) + uv; agent Jenkinsa (ium-trainer:1.0)
+jenkins/Dockerfile                # Jenkins LTS z lab. 7 + klient docker
+jenkins/run_jenkins.sh            # start Jenkinsa z gniazdem Dockera hosta i wolumenem jenkins_home
+jenkins/jobs/ium-lab08/config.xml # eksport konfiguracji joba Pipeline
+src/, tests/                      # kod i testy pytest z lab. 5
 ```
 
-Przebieg workflow:
+Etapy:
 
-1. **Obraz Docker z lab. 5** – budowanie obrazu z `Dockerfile` (cache warstw z zależnościami,
-   klucz z hasha `requirements.txt`) i publikacja w GHCR.
-2. **Testy i trening w kontenerze** – job w kontenerze z tym obrazem: `pytest` → przygotowanie
-   danych → trening (sekret `API_KEY`) → ewaluacja → `model.pkl` jako artefakt `model`.
+| Etap | Gdzie | Co robi |
+|---|---|---|
+| Checkout | węzeł Jenkinsa | `checkout scm` (domyślny checkout wyłączony: `skipDefaultCheckout()`) |
+| Obraz Docker | węzeł Jenkinsa | `docker build -t ium-trainer:1.0 .` |
+| Build | kontener `ium-trainer:1.0` | `uv sync --locked` → `.venv` w workspace dokładnie z `uv.lock` |
+| Lint | kontener | `uv run ruff format --check .`, `uv run ruff check .` |
+| Test | kontener | `uv run pytest` + raport JUnit |
+| Train | kontener | `train.py` + `evaluate.py` → `models/model.pkl`, `models/wyniki.txt` |
+| post success | węzeł Jenkinsa | `archiveArtifacts` modelu i wyników |
 
-Wytrenowany model można pobrać z zakładki *Actions* (sekcja *Artifacts* przebiegu).
-
-Lokalnie (jak w lab. 5):
+Lokalnie:
 
 ```bash
-docker compose up --build
-docker compose run --rm --no-deps train pytest -q
+./jenkins/run_jenkins.sh       # http://localhost:8080
+uv sync && uv run ruff format --check . && uv run ruff check . && uv run pytest
 ```

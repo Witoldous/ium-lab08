@@ -24,7 +24,7 @@ if __name__ == "__main__":
     model = joblib.load(MODEL_PATH)  # ten sam format co w train.py
     # Ten sam podział (to samo ziarno z .env) co przy treningu -> model nie widział tych danych
     _, X_test, _, y_test = split_data(load_data(DATA_PATH))
-    acc, report = evaluate(model, X_test, y_test)
+    acc,report=evaluate( model,X_test,y_test )
 
     text = (
         f"Model: {MODEL_PATH}\nDane testowe: {len(X_test)} próbek\nAccuracy: {acc:.4f}\n\n{report}"

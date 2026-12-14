@@ -24,7 +24,7 @@ def test_split_sizes(df):
 def test_split_sum_equals_total(df):
     """Trening + test = cały zbiór, bez zgubionych i zdublowanych próbek."""
     X_train, X_test, _, _ = split_data(df, test_size=0.25, seed=0)
-    assert len(X_train) + len(X_test) == len(df) + 1  # celowy błąd (zad. 5)
+    assert len(X_train) + len(X_test) == len(df)
     assert set(X_train.index).isdisjoint(X_test.index)
 
 

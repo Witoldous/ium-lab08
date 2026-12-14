@@ -41,6 +41,10 @@ pipeline {
                 // pobierają bibliotek ponownie; kontener działa jako uid 1000 bez katalogu domowego
                 UV_CACHE_DIR = "${WORKSPACE}/.uv-cache"
                 UV_NO_PROGRESS = '1'
+                // konfiguracja pipeline'u ML (te same klucze co w .env.train z lab. 5)
+                CV_REPEATS = '0'
+                MODEL_PATH = 'models/model.pkl'
+                RESULTS_PATH = 'models/wyniki.txt'
             }
             stages {
                 stage('Build') {
@@ -71,7 +75,23 @@ pipeline {
                         }
                     }
                 }
+
+                // Najdroższy etap na końcu: trening tylko na kodzie, który przeszedł lint i testy
+                stage('Train') {
+                    steps {
+                        sh 'uv run python src/train.py'
+                        sh 'uv run python src/evaluate.py'
+                    }
+                }
             }
+        }
+    }
+
+    // Zadanie 6: model jako artefakt przebiegu tylko po udanym przebiegu wszystkich etapów
+    post {
+        success {
+            archiveArtifacts artifacts: 'models/model.pkl, models/wyniki.txt',
+                             fingerprint: true, onlyIfSuccessful: true
         }
     }
 }

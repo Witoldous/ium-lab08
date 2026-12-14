@@ -1,8 +1,8 @@
-# Lab 8: projekt z lab. 5 jako projekt uv (zależności z requirements.txt + plik blokady uv.lock)
+# Lab 8: projekt z lab. 5 jako projekt uv (dawny requirements.txt + uv.lock)
 [project]
 name = "ium-lab08"
 version = "0.1.0"
-description = "Pipeline ML z lab. 5 (zbiór wine) budowany w Jenkinsie z Jenkinsfile"
+description = "Pipeline ML z lab. 5 (zbiór wine) budowany w Jenkinsie"
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "joblib==1.6.0",
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-# narzędzia deweloperskie: tylko testy i lint, nie trafiają do obrazu produkcyjnego
+# narzędzia deweloperskie: testy i lint
 dev = [
     "pytest==9.2.0",
     "ruff==0.17.7",

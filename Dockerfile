@@ -9,11 +9,15 @@ RUN uv venv /opt/venv
 COPY requirements.txt .
 RUN uv pip install --python /opt/venv/bin/python --no-cache -r requirements.txt
 
-# --- Etap 2: lekki obraz końcowy (bez uv i plików pośrednich) ---
+# --- Etap 2: obraz końcowy ---
 FROM python:3.11-slim
 COPY --from=builder /opt/venv /opt/venv
+# Lab 8: uv także w obrazie końcowym, bo obraz jest agentem Jenkinsa (uv sync / uv run w Jenkinsfile).
+# UV_PYTHON_DOWNLOADS=never: uv używa Pythona 3.11 z obrazu zamiast pobierać własny
+COPY --from=ghcr.io/astral-sh/uv:0.11.14 /uv /uvx /bin/
 ENV PATH="/opt/venv/bin:$PATH" \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
 # Tylko to, co potrzebne do uruchomienia pipeline'u i testów
 COPY src/data_prep.py src/train.py src/evaluate.py src/pipeline.py src/

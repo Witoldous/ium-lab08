@@ -36,10 +36,19 @@ pipeline {
                     reuseNode true
                 }
             }
+            environment {
+                // cache pakietów uv w workspace (wolumen jenkins_home): kolejne przebiegi nie
+                // pobierają bibliotek ponownie; kontener działa jako uid 1000 bez katalogu domowego
+                UV_CACHE_DIR = "${WORKSPACE}/.uv-cache"
+                UV_NO_PROGRESS = '1'
+            }
             stages {
                 stage('Build') {
                     steps {
                         sh 'python --version && uv --version'
+                        // wariant 2: projekt z pyproject.toml; --locked = dokładnie wersje z uv.lock,
+                        // błąd, gdy uv.lock nie zgadza się z pyproject.toml
+                        sh 'uv sync --locked'
                     }
                 }
             }

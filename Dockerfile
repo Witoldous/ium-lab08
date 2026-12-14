@@ -3,11 +3,11 @@
 # --- Etap 1: instalacja zależności narzędziem uv do osobnego venv ---
 FROM python:3.11-slim AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.11.14 /uv /bin/uv
-RUN uv venv /opt/venv
-# Najpierw sam requirements.txt: warstwa z bibliotekami trafia do cache
+# Lab 8: zależności z pyproject.toml w wersjach z uv.lock (te same co w Jenkinsie).
+# Najpierw same pliki zależności: warstwa z bibliotekami trafia do cache
 # i nie jest przebudowywana przy zmianach w kodzie
-COPY requirements.txt .
-RUN uv pip install --python /opt/venv/bin/python --no-cache -r requirements.txt
+COPY pyproject.toml uv.lock ./
+RUN UV_PROJECT_ENVIRONMENT=/opt/venv uv sync --locked --no-install-project --no-cache
 
 # --- Etap 2: obraz końcowy ---
 FROM python:3.11-slim
@@ -21,6 +21,6 @@ ENV PATH="/opt/venv/bin:$PATH" \
 WORKDIR /app
 # Tylko to, co potrzebne do uruchomienia pipeline'u i testów
 COPY src/data_prep.py src/train.py src/evaluate.py src/pipeline.py src/
-COPY .env.example pytest.ini ./
+COPY .env.example pyproject.toml ./
 COPY tests/ tests/
 CMD ["python", "src/train.py"]
